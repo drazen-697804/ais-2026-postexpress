@@ -1,8 +1,33 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Početna";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero p-5 mb-4">
+    <h1 class="display-5 fw-bold">PostExpress</h1>
+    <p class="lead mb-4">Kurirska služba: pošaljite pošiljku, pratite je i budite spokojni da stiže na vreme.</p>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p class="mb-0">Prijavljeni ste kao <strong>@User.Identity.Name</strong>.</p>
+    }
+    else
+    {
+        <a class="btn btn-light btn-lg me-2" asp-controller="Account" asp-action="Login">Prijavite se</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Napravite nalog</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <h2 class="h5">Jednostavno slanje</h2>
+        <p class="text-muted">Unesite podatke o primaocu i težinu, a cena se obračunava automatski prema zoni dostave.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Praćenje pošiljke</h2>
+        <p class="text-muted">Svaka pošiljka dobija jedinstven broj, a istorija statusa je uvek dostupna.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Pouzdana isporuka</h2>
+        <p class="text-muted">Kuriri ažuriraju status u toku dostave, uz evidenciju neuspelih pokušaja.</p>
+    </div>
 </div>
