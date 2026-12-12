@@ -1,0 +1,80 @@
+@model CreateShipmentViewModel
+@{
+    ViewData["Title"] = "Nova pošiljka";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Nova pošiljka</h1>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="RecipientName" class="form-label"></label>
+                <input asp-for="RecipientName" class="form-control" autofocus />
+                <span asp-validation-for="RecipientName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RecipientPhone" class="form-label"></label>
+                <input asp-for="RecipientPhone" class="form-control" />
+                <span asp-validation-for="RecipientPhone" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RecipientAddress" class="form-label"></label>
+                <input asp-for="RecipientAddress" class="form-control" />
+                <span asp-validation-for="RecipientAddress" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label asp-for="CityId" class="form-label"></label>
+                    <select asp-for="CityId" asp-items="Model.Cities" class="form-select">
+                        <option value="0">-- izaberite grad --</option>
+                    </select>
+                    <span asp-validation-for="CityId" class="text-danger"></span>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label asp-for="WeightKg" class="form-label"></label>
+                    <input asp-for="WeightKg" type="number" step="0.1" min="0.1" max="30" class="form-control" />
+                    <span asp-validation-for="WeightKg" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-light border d-flex justify-content-between align-items-center">
+                <span>Cena dostave:</span>
+                <strong id="pricePreview">-</strong>
+            </div>
+            <div class="small text-muted mb-3">
+                Cena = (250 RSD + 80 RSD po kg) x množilac zone (zona 1: 1,00, zona 2: 1,25, zona 3: 1,50).
+            </div>
+
+            <button type="submit" class="btn btn-danger w-100">Kreiraj pošiljku</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const weight = document.getElementById('WeightKg');
+            const city = document.getElementById('CityId');
+            const out = document.getElementById('pricePreview');
+            const url = '@Url.Action("CalculatePrice", "Shipment")';
+
+            async function refresh() {
+                if (!weight.value || !city.value || city.value === '0') { out.textContent = '-'; return; }
+                try {
+                    const res = await fetch(url + '?weightKg=' + encodeURIComponent(weight.value) +
+                                            '&cityId=' + encodeURIComponent(city.value));
+                    const data = await res.json();
+                    out.textContent = data.success ? data.price : '-';
+                } catch { out.textContent = '-'; }
+            }
+
+            weight.addEventListener('input', refresh);
+            city.addEventListener('change', refresh);
+            refresh();
+        })();
+    </script>
+}

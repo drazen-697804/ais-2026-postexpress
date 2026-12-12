@@ -1,0 +1,48 @@
+@model TrackingViewModel
+@{
+    ViewData["Title"] = "Praćenje pošiljke";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-3">Praćenje pošiljke</h1>
+
+        <form method="get" asp-action="Index" class="row g-2 mb-4">
+            <div class="col-md-9">
+                <input name="number" value="@Model.Number" class="form-control"
+                       placeholder="Broj pošiljke, npr. PE-20261211-000001" autofocus />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-danger w-100">Prati</button>
+            </div>
+        </form>
+
+        @if (Model.Searched && Model.Shipment == null)
+        {
+            <div class="alert alert-warning">Pošiljka sa brojem <strong>@Model.Number</strong> nije pronađena.</div>
+        }
+        else if (Model.Shipment != null)
+        {
+            var s = Model.Shipment;
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">@s.TrackingNumber</h2>
+                        <span class="badge fs-6 @Fmt.BadgeClass(s.Status)">@s.StatusText</span>
+                    </div>
+                    <p class="mb-3 text-muted">Odredište: @s.CityName | Kreirana: @Fmt.Date(s.CreatedAt)</p>
+
+                    <ul class="list-group list-group-flush">
+                        @foreach (var h in s.History)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                <span class="badge @Fmt.BadgeClass(h.Status)">@h.StatusText</span>
+                                <span class="text-muted small">@Fmt.Date(h.ChangedAt)</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</div>

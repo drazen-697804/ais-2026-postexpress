@@ -22,6 +22,21 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index">Početna</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Tracking" asp-action="Index">Praćenje</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Shipment" asp-action="Index">Pošiljke</a>
+                            </li>
+                            @if (User.IsInRole("User"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Shipment" asp-action="Create">Nova pošiljka</a>
+                                </li>
+                            }
+                        }
                     </ul>
                     <ul class="navbar-nav align-items-sm-center">
                         @if (User.Identity?.IsAuthenticated == true)

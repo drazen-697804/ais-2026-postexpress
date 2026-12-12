@@ -1,0 +1,115 @@
+@model ShipmentDetailsViewModel
+@{
+    var s = Model.Shipment;
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    ViewData["Title"] = "Pošiljka " + s.TrackingNumber;
+}
+
+<a asp-action="Index" class="text-decoration-none">&larr; Nazad na listu</a>
+
+<div class="d-flex justify-content-between align-items-center my-3">
+    <h1 class="h3 mb-0">@s.TrackingNumber</h1>
+    <span class="badge fs-6 @Fmt.BadgeClass(s.Status)">@s.StatusText</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">Podaci o pošiljci</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Pošiljalac</dt><dd class="col-sm-8">@s.SenderName</dd>
+                    <dt class="col-sm-4">Primalac</dt><dd class="col-sm-8">@s.RecipientName</dd>
+                    <dt class="col-sm-4">Telefon</dt><dd class="col-sm-8">@s.RecipientPhone</dd>
+                    <dt class="col-sm-4">Adresa</dt><dd class="col-sm-8">@s.RecipientAddress, @s.CityName</dd>
+                    <dt class="col-sm-4">Težina</dt><dd class="col-sm-8">@Fmt.Weight(s.WeightKg)</dd>
+                    <dt class="col-sm-4">Cena</dt><dd class="col-sm-8">@Fmt.Money(s.Price)</dd>
+                    <dt class="col-sm-4">Kurir</dt><dd class="col-sm-8">@(s.CourierName ?? "Nije dodeljen")</dd>
+                    <dt class="col-sm-4">Kreirana</dt><dd class="col-sm-8">@Fmt.Date(s.CreatedAt)</dd>
+                    @if (s.FailedAttempts > 0)
+                    {
+                        <dt class="col-sm-4">Neuspeli pokušaji</dt>
+                        <dd class="col-sm-8">@s.FailedAttempts / @ShipmentStatusRules.MaxFailedAttempts</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        @if (Model.CanAssignCourier)
+        {
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Dodela kurira</h2>
+                    @if (Model.Couriers.Count == 0)
+                    {
+                        <div class="text-muted">Nema aktivnih kurira.</div>
+                    }
+                    else
+                    {
+                        <form asp-action="AssignCourier" asp-route-id="@s.Id" method="post" class="row g-2">
+                            <div class="col-sm-8">
+                                <select name="courierId" class="form-select">
+                                    @foreach (var c in Model.Couriers)
+                                    {
+                                        <option value="@c.Id" selected="@(s.CourierId == c.Id)">@c.FullName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-sm-4 d-grid">
+                                <button type="submit" class="btn btn-primary">Dodeli</button>
+                            </div>
+                            @Html.AntiForgeryToken()
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Model.AllowedStatuses.Count > 0)
+        {
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Promena statusa</h2>
+                    <form asp-action="ChangeStatus" asp-route-id="@s.Id" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="note">Napomena <span class="text-muted">(obavezna za neuspelu isporuku)</span></label>
+                            <textarea id="note" name="note" class="form-control" rows="2" maxlength="500"></textarea>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var next in Model.AllowedStatuses)
+                            {
+                                <button type="submit" name="newStatus" value="@next"
+                                        class="btn @Fmt.ActionButtonClass(next)"
+                                        onclick="@(next == ShipmentStatus.Cancelled ? "return confirm('Da li ste sigurni da želite da otkažete pošiljku?');" : "")">
+                                    @Fmt.ActionLabel(next)
+                                </button>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Istorija statusa</h2>
+                <ul class="list-group list-group-flush">
+                    @foreach (var h in s.History)
+                    {
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span class="badge @Fmt.BadgeClass(h.Status)">@h.StatusText</span>
+                                <span class="text-muted small">@Fmt.Date(h.ChangedAt)</span>
+                            </div>
+                            <div class="small text-muted mt-1">
+                                @h.ChangedBy@(string.IsNullOrEmpty(h.Note) ? "" : " - " + h.Note)
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

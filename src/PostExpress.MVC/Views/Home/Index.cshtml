@@ -8,13 +8,28 @@
 
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <p class="mb-0">Prijavljeni ste kao <strong>@User.Identity.Name</strong>.</p>
+        <p class="mb-3">Prijavljeni ste kao <strong>@User.Identity.Name</strong>.</p>
+        <a class="btn btn-light btn-lg" asp-controller="Shipment" asp-action="Index">Moje pošiljke</a>
     }
     else
     {
         <a class="btn btn-light btn-lg me-2" asp-controller="Account" asp-action="Login">Prijavite se</a>
         <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Napravite nalog</a>
     }
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5">Pratite pošiljku</h2>
+        <form method="get" asp-controller="Tracking" asp-action="Index" class="row g-2">
+            <div class="col-md-9">
+                <input name="number" class="form-control" placeholder="Broj pošiljke, npr. PE-20261211-000001" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-danger w-100">Prati</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <div class="row g-4">

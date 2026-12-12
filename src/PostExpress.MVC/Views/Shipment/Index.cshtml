@@ -1,0 +1,78 @@
+@model ShipmentListViewModel
+@{
+    var isUser = User.IsInRole(RoleNames.User);
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    var isCourier = User.IsInRole(RoleNames.Courier);
+    ViewData["Title"] = "Pošiljke";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(isUser ? "Moje pošiljke" : isCourier ? "Dodeljene pošiljke" : "Sve pošiljke")</h1>
+    @if (isUser)
+    {
+        <a class="btn btn-danger" asp-action="Create">Nova pošiljka</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input name="search" value="@Model.Search" class="form-control" placeholder="Broj pošiljke ili ime primaoca" />
+    </div>
+    <div class="col-md-4">
+        <select name="status" class="form-select">
+            <option value="">Svi statusi</option>
+            @foreach (var s in Enum.GetValues<ShipmentStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s)">@ShipmentStatusRules.Text(s)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-outline-secondary">Filtriraj</button>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">Nema pošiljki za prikaz.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Broj</th>
+                    @if (!isUser) { <th>Pošiljalac</th> }
+                    <th>Primalac</th>
+                    <th>Grad</th>
+                    <th class="text-end">Težina</th>
+                    <th class="text-end">Cena</th>
+                    <th>Status</th>
+                    @if (isAdmin) { <th>Kurir</th> }
+                    <th>Kreirana</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.TrackingNumber</td>
+                        @if (!isUser) { <td>@item.SenderName</td> }
+                        <td>@item.RecipientName</td>
+                        <td>@item.CityName</td>
+                        <td class="text-end">@Fmt.Weight(item.WeightKg)</td>
+                        <td class="text-end">@Fmt.Money(item.Price)</td>
+                        <td><span class="badge @Fmt.BadgeClass(item.Status)">@item.StatusText</span></td>
+                        @if (isAdmin) { <td>@(item.CourierName ?? "-")</td> }
+                        <td>@Fmt.Date(item.CreatedAt)</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Details" asp-route-id="@item.Id">Detalji</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using PostExpress.BLL;
 using PostExpress.DAL;
@@ -39,6 +41,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Brojevi se u formama unose sa tackom (npr. 2.5) bez obzira na jezik pregledaca.
+// Prikaz cena i datuma formatira se posebno (vidi Helpers/Fmt.cs).
+var appCulture = new CultureInfo("en-US");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(appCulture),
+    SupportedCultures = new List<CultureInfo> { appCulture },
+    SupportedUICultures = new List<CultureInfo> { appCulture }
+});
+
 app.UseRouting();
 
 app.UseAuthentication();
